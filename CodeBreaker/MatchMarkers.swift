@@ -10,10 +10,14 @@ struct MatchMarkers: View {
     
     var body: some View {
         /*
-         LazyVGrid initially arranges its child views vertically, creating items only when needed
+         LazyVGrid initially arranges its child views vertically, creating items only when needed.
          
          The reason why we didn't use a default Grid here, is because its static and we are not
-         going to be able to append the new row whenever new items arrive
+         going to be able to append the new row whenever new items arrive.
+         
+         There should be a way to display the markers one by one in this order
+             0 2 4
+             1 3 5
          */
         LazyVGrid(columns: columns, alignment: .leading, spacing: 1.5) {
             ForEach(matches.indices, id: \.self) { index in
@@ -22,11 +26,19 @@ struct MatchMarkers: View {
         }
     }
     
+    /*
+     ViewBuilder marks a function as a function that builds certain views.
+     
+     We can omit the return keyword when we add the @ViewBuilder to a function.
+     It is more of a preference case usually to either do return statement or define a @ViewBuilder.
+     */
+    @ViewBuilder
     func matchMarker(peg: Int) -> some View {
-        let exactCount: Int = matches.count(where: { match in match == .exact })
-        let foundCount: Int = matches.count(where: { match in match != .nomatch })
+        // $0 marks a first argument for the function.
+        let exactCount = matches.count { $0 == .exact }
+        let foundCount = matches.count { $0 != .nomatch }
         
-        return Circle()
+        Circle()
             .fill(exactCount > peg ? Color.primary : Color.clear)
             .strokeBorder(foundCount > peg ? Color.primary : Color.clear, lineWidth: 2)
             .aspectRatio(1, contentMode: .fit)
