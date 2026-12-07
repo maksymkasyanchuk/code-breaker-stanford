@@ -4,10 +4,8 @@ import SwiftUI
 struct Constants {
     // MARK: App-wide constants
     
+    static let aspectRatio: CGFloat = 1.0
     static let cornerRadius: CGFloat = 10.0
-    static let lowerBound: UInt32 = 3
-    static let upperBound: UInt32 = 7
-    static let randomWithinLowerAndUpperBounds = arc4random_uniform(upperBound - lowerBound) + lowerBound
     
     // MARK: Liquid Glass constants
     
@@ -61,7 +59,7 @@ struct Constants {
     // MARK: GridItem constants
     
     static let gridItemSpacing: CGFloat = 2.0
-    static let alignmentMaximum: CGFloat = 25.0
+    static let gridItemAlignmentMaximum: CGFloat = 25.0
     
     // MARK: LazyVGrid constants
     

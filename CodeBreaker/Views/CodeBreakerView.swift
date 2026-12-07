@@ -48,10 +48,17 @@ struct CodeBreakerView: View {
          VStack {
              HStack {
                  PegView(game: $game, code: code)
-                 MatchMarkersView(matches: code.matches)
+                 
+                 // Create a clear Rectangle next to the guesses and put guess button on top of it.
+                 // Or otherwise put the match markers on top of the Rectangle.
+                 Rectangle().foregroundStyle(.clear).aspectRatio(Constants.aspectRatio, contentMode: .fit)
                      .overlay {
-                         if code.kind == .guess {
-                             guessButton
+                         if let matches = code.matches {
+                             MatchMarkersView(matches: matches)
+                         } else {
+                             if code.kind == .guess {
+                                 guessButton
+                             }
                          }
                      }
              }

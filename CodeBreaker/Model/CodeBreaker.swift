@@ -28,7 +28,7 @@ struct CodeBreaker {
         var attempt = guess
         attempt.kind = .attempt(guess.match(against: masterCode))
         
-        if !ignore(attempt: attempt, inAttempts: attempts) {
+        if !ignore(attempt: attempt, in: attempts) {
             attempts.append(attempt)
         }
     }
@@ -55,7 +55,7 @@ struct CodeBreaker {
     }
 
     /// Ignores the current attempt if the similar attempt already exists and if the user hasn't made any peg choice.
-    func ignore(attempt currentAttempt: Code, inAttempts currentAttempts: [Code]) -> Bool {
+    func ignore(attempt currentAttempt: Code, in currentAttempts: [Code]) -> Bool {
         let noPegsChosen = currentAttempt.pegs.contains { $0 == Constants.pegMissing }
         let attemptAlreadyExists = currentAttempts.contains { $0 == currentAttempt }
         
@@ -77,18 +77,25 @@ struct Code: Equatable {
         case guess
         case attempt([Match])
     }
-    
-    var matches: [Match] {
+
+    // Generally, it makes no sense to return matches for guess and master code
+    // so we do not want to return an empty list and take up the view space with nothingness
+    // but just do nil
+    var matches: [Match]? {
         switch kind {
         case .attempt(let matches): return matches
-        default: return []
+        default: return nil
         }
     }
     
     mutating func randomize(from pegChoices: [Peg], _ guessPegs: inout [Peg]) {
+        let lowerBound: UInt32 = 3
+        let upperBound: UInt32 = 7
+        let randomWithinLowerAndUpperBounds = arc4random_uniform(upperBound - lowerBound) + lowerBound
+        
         for pegChoice in pegChoices.indices {
-            pegs = Array(repeating: pegChoices[pegChoice], count: Int(Constants.randomWithinLowerAndUpperBounds))
-            guessPegs = Array(repeating: pegChoices[pegChoice], count: Int(Constants.randomWithinLowerAndUpperBounds))
+            pegs = Array(repeating: pegChoices[pegChoice], count: Int(randomWithinLowerAndUpperBounds))
+            guessPegs = Array(repeating: pegChoices[pegChoice], count: Int(randomWithinLowerAndUpperBounds))
         }
         
         for peg in pegs.indices {
@@ -98,23 +105,26 @@ struct Code: Equatable {
     }
     
     func match(against otherCode: Code) -> [Match] {
-        var results: [Match] = Array(repeating: .nomatch, count: pegs.count)
         var pegsToMatch = otherCode.pegs
         
-        for index in pegs.indices.reversed() {
+        let backwardsExactMatches = pegs.indices.reversed().map { index in
             if pegsToMatch.count > index, pegsToMatch[index] == pegs[index] {
-                results[index] = .exact
                 pegsToMatch.remove(at: index)
+                return Match.exact
+            } else {
+                return .nomatch
             }
         }
-        for index in pegs.indices {
-            if results[index] != .exact {
-                if let matchIndex = pegsToMatch.firstIndex(of: pegs[index]) {
-                    results[index] = .inexact
-                    pegsToMatch.remove(at: matchIndex)
-                }
+        
+        let exactMatches = Array(backwardsExactMatches.reversed())
+        
+        return pegs.indices.map { index in
+            if exactMatches[index] != .exact, let matchIndex = pegsToMatch.firstIndex(of: pegs[index]) {
+                pegsToMatch.remove(at: matchIndex)
+                return .inexact
+            } else {
+                return exactMatches[index]
             }
         }
-        return results
     }
 }

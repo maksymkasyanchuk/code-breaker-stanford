@@ -8,7 +8,7 @@ enum Match {
 
 struct MatchMarkersView: View {
     var matches: [Match]
-    let columns = Array(repeating: GridItem(.flexible(maximum: Constants.alignmentMaximum), spacing: Constants.gridItemSpacing), count: Constants.columnsSize)
+    let columns = Array(repeating: GridItem(.flexible(maximum: Constants.gridItemAlignmentMaximum), spacing: Constants.gridItemSpacing), count: Constants.columnsSize)
     
     var body: some View {
         /*
@@ -18,9 +18,7 @@ struct MatchMarkersView: View {
          going to be able to append the new row whenever new items arrive.
          */
         LazyVGrid(columns: columns, alignment: .leading, spacing: Constants.lazyvgridSpacing) {
-            ForEach(matches.indices, id: \.self) { index in
-                matchMarker(peg: index)
-            }
+            ForEach(matches.indices, id: \.self) { matchMarker(peg: $0) }
         }
     }
     
